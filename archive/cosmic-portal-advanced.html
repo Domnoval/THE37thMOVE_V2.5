@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE37thMOVE - Advanced Cosmic Portal</title>
+    <meta name="description" content="Experience THE37thMOVE cosmic portal where every move collapses a cosmos. Interactive WebGL art with AI consciousness synthesis.">
+    
+    <!-- Import Map for Three.js and ES modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0a1a 0%, #2d1b69 50%, #0a0a1a 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #fff;
+            user-select: none;
+        }
+
+        #cosmic-portal-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* Loading Screen */
+        .portal-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #0a0a1a 0%, #1a0a2e 50%, #0a0a1a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 1s ease-out;
+        }
+
+        .cosmic-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #ffa500, #ff8c42, #4ecdc4, #ffa500);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: cosmicGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes cosmicGlow {
+            0%, 100% { 
+                background-position: 0% 50%; 
+                filter: drop-shadow(0 0 10px #ffa500);
+            }
+            50% { 
+                background-position: 100% 50%; 
+                filter: drop-shadow(0 0 20px #4ecdc4);
+            }
+        }
+
+        .loading-message {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: #4ecdc4;
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #ffa500, #4ecdc4);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            animation: loadingPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { box-shadow: 0 0 5px #4ecdc4; }
+            50% { box-shadow: 0 0 15px #4ecdc4, 0 0 25px #ffa500; }
+        }
+
+        /* Portal UI */
+        .portal-ui {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            font-family: 'Orbitron', monospace;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .portal-ui.active {
+            opacity: 1;
+        }
+
+        .ui-panel {
+            background: rgba(10, 10, 26, 0.8);
+            border: 1px solid #4ecdc4;
+            border-radius: 8px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+        }
+
+        .ui-section {
+            margin-bottom: 15px;
+        }
+
+        .ui-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .ui-label {
+            font-size: 0.9rem;
+            color: #4ecdc4;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .ui-value {
+            font-size: 1.1rem;
+            color: #ffa500;
+            font-weight: 600;
+        }
+
+        .quality-control {
+            display: flex;
+            gap: 5px;
+        }
+
+        .quality-btn {
+            padding: 4px 8px;
+            background: rgba(78, 205, 196, 0.2);
+            border: 1px solid #4ecdc4;
+            border-radius: 4px;
+            color: #4ecdc4;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quality-btn:hover,
+        .quality-btn.active {
+            background: #4ecdc4;
+            color: #0a0a1a;
+        }
+
+        /* Portal Status */
+        .portal-status {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Orbitron', monospace;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .portal-status.active {
+            opacity: 1;
+        }
+
+        .status-message {
+            font-size: 1.2rem;
+            color: #ffa500;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #ffa500;
+            animation: statusPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .interaction-hint {
+            font-size: 0.9rem;
+            color: #4ecdc4;
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .portal-ui {
+                top: 10px;
+                right: 10px;
+                left: 10px;
+            }
+            
+            .ui-panel {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .cosmic-title {
+                font-size: 2rem;
+            }
+            
+            .portal-status {
+                bottom: 20px;
+                left: 20px;
+                right: 20px;
+                transform: none;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: high) {
+            .cosmic-title {
+                -webkit-text-fill-color: #fff;
+                color: #fff;
+            }
+            
+            .ui-panel {
+                background: #000;
+                border-color: #fff;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="cosmic-portal-container">
+        <!-- Loading Screen -->
+        <div class="portal-loading" id="loading-screen">
+            <div class="cosmic-title">THE37thMOVE</div>
+            <div class="loading-message" id="loading-message">Initializing Cosmic Portal...</div>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loading-progress" style="width: 0%"></div>
+            </div>
+            <div style="font-size: 0.9rem; color: #ffa500; opacity: 0.7; margin-top: 1rem;">
+                "Every Move Collapses a Cosmos"
+            </div>
+        </div>
+
+        <!-- Portal UI -->
+        <div class="portal-ui" id="portal-ui">
+            <div class="ui-panel">
+                <div class="ui-section">
+                    <span class="ui-label">Portal Status</span>
+                    <span class="ui-value" id="portal-status">Initializing</span>
+                </div>
+                <div class="ui-section">
+                    <span class="ui-label">FPS</span>
+                    <span class="ui-value" id="fps-counter">0</span>
+                </div>
+                <div class="ui-section">
+                    <span class="ui-label">Quality</span>
+                    <div class="quality-control">
+                        <button class="quality-btn" data-quality="low">Low</button>
+                        <button class="quality-btn active" data-quality="auto">Auto</button>
+                        <button class="quality-btn" data-quality="high">High</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal Status -->
+        <div class="portal-status" id="portal-status-message">
+            <div class="status-message">Portal Activated - Reality Engine Online</div>
+            <div class="interaction-hint">Click and drag to explore • Press keys 1-6 for cosmic destinations</div>
+        </div>
+    </div>
+
+    <!-- Advanced Portal System -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        class AdvancedCosmicPortal {
+            constructor() {
+                this.container = document.getElementById('cosmic-portal-container');
+                this.loadingScreen = document.getElementById('loading-screen');
+                this.portalUI = document.getElementById('portal-ui');
+                this.statusMessage = document.getElementById('portal-status-message');
+                
+                // Core Three.js components
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                
+                // Portal components
+                this.portalGroup = new THREE.Group();
+                this.energyRings = [];
+                this.particles = null;
+                this.runeSymbols = [];
+                
+                // Animation and interaction
+                this.animationId = null;
+                this.clock = new THREE.Clock();
+                this.mouse = new THREE.Vector2();
+                this.raycaster = new THREE.Raycaster();
+                
+                // Performance monitoring
+                this.performanceMonitor = {
+                    fps: 0,
+                    frameCount: 0,
+                    lastTime: performance.now(),
+                    quality: 'auto'
+                };
+                
+                // Portal state
+                this.portalState = {
+                    activated: false,
+                    currentDestination: 'portal',
+                    energy: 0,
+                    reality: 1.0
+                };
+
+                this.init();
+            }
+
+            async init() {
+                try {
+                    await this.initializeCore();
+                    await this.createPortalGeometry();
+                    await this.setupLighting();
+                    await this.setupInteractions();
+                    await this.startAnimation();
+                    await this.showPortal();
+                } catch (error) {
+                    console.error('Portal initialization failed:', error);
+                    this.showError('Portal initialization failed. Reality engine offline.');
+                }
+            }
+
+            async initializeCore() {
+                this.updateLoadingProgress(10, 'Initializing Reality Engine...');
+                
+                // Create scene with cosmic fog
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.Fog(0x0a0a1a, 50, 200);
+                this.scene.background = new THREE.Color(0x0a0a1a);
+                
+                // Create camera with optimal positioning
+                this.camera = new THREE.PerspectiveCamera(
+                    75, 
+                    window.innerWidth / window.innerHeight, 
+                    0.1, 
+                    1000
+                );
+                this.camera.position.set(0, 0, 8);
+                
+                this.updateLoadingProgress(25, 'Creating Dimensional Renderer...');
+                
+                // Create high-performance renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true, 
+                    alpha: true,
+                    powerPreference: 'high-performance'
+                });
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+                this.container.appendChild(this.renderer.domElement);
+                
+                // Setup orbital controls
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.05;
+                this.controls.enableZoom = true;
+                this.controls.maxDistance = 20;
+                this.controls.minDistance = 3;
+                
+                this.updateLoadingProgress(40, 'Configuring Quantum Mechanics...');
+            }
+
+            async createPortalGeometry() {
+                this.updateLoadingProgress(50, 'Manifesting Portal Iris...');
+                
+                // Create ancient stone portal iris
+                const irisGeometry = new THREE.RingGeometry(2, 4, 64, 1, 0, Math.PI * 2);
+                const irisMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x8B4513,
+                    transparent: true,
+                    opacity: 0.9,
+                    side: THREE.DoubleSide
+                });
+                
+                // Add Fibonacci spiral texture
+                const spiralTexture = this.createSpiralTexture();
+                irisMaterial.map = spiralTexture;
+                irisMaterial.normalMap = this.createNormalMap();
+                
+                const portalIris = new THREE.Mesh(irisGeometry, irisMaterial);
+                this.portalGroup.add(portalIris);
+                
+                this.updateLoadingProgress(60, 'Charging Energy Rings...');
+                
+                // Create floating energy rings
+                for (let i = 0; i < 5; i++) {
+                    const ringRadius = 5 + i * 0.8;
+                    const ringGeometry = new THREE.TorusGeometry(ringRadius, 0.1, 8, 32);
+                    const ringMaterial = new THREE.MeshPhongMaterial({
+                        color: new THREE.Color().setHSL(0.1 + i * 0.05, 1, 0.5),
+                        transparent: true,
+                        opacity: 0.7,
+                        emissive: new THREE.Color().setHSL(0.1 + i * 0.05, 1, 0.2)
+                    });
+                    
+                    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                    ring.rotation.x = Math.random() * Math.PI;
+                    ring.rotation.y = Math.random() * Math.PI;
+                    ring.userData = { 
+                        rotationSpeed: 0.01 + Math.random() * 0.02,
+                        floatOffset: i * Math.PI / 3 
+                    };
+                    
+                    this.energyRings.push(ring);
+                    this.portalGroup.add(ring);
+                }
+                
+                this.updateLoadingProgress(70, 'Summoning Cosmic Particles...');
+                
+                // Create particle system
+                this.createParticleSystem();
+                
+                this.updateLoadingProgress(80, 'Inscribing Norse Runes...');
+                
+                // Create Norse rune symbols
+                this.createRuneSymbols();
+                
+                // Add portal group to scene
+                this.scene.add(this.portalGroup);
+            }
+
+            createSpiralTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 256;
+                const context = canvas.getContext('2d');
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                // Create spiral pattern based on Fibonacci sequence
+                context.fillStyle = '#4a4a4a';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                
+                context.strokeStyle = '#6ecdc4';
+                context.lineWidth = 2;
+                context.globalAlpha = 0.7;
+                
+                for (let i = 0; i < 200; i++) {
+                    const angle = i * 0.1;
+                    const radius = Math.sqrt(i) * 3;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+                    
+                    if (i === 0) {
+                        context.moveTo(x, y);
+                    } else {
+                        context.lineTo(x, y);
+                    }
+                }
+                context.stroke();
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                texture.needsUpdate = true;
+                return texture;
+            }
+
+            createNormalMap() {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 256;
+                const context = canvas.getContext('2d');
+                
+                // Create weathered stone normal map
+                const imageData = context.createImageData(canvas.width, canvas.height);
+                
+                for (let i = 0; i < imageData.data.length; i += 4) {
+                    // Generate noise for weathered stone effect
+                    const noise = Math.random() * 0.5 + 0.5;
+                    imageData.data[i] = 128 + (noise - 0.5) * 100;     // R (normal X)
+                    imageData.data[i + 1] = 128 + (noise - 0.5) * 100; // G (normal Y)
+                    imageData.data[i + 2] = 255;                       // B (normal Z)
+                    imageData.data[i + 3] = 255;                       // A
+                }
+                
+                context.putImageData(imageData, 0, 0);
+                
+                const texture = new THREE.CanvasTexture(canvas);
+                texture.needsUpdate = true;
+                return texture;
+            }
+
+            createParticleSystem() {
+                const particleCount = 2000;
+                const geometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(particleCount * 3);
+                const colors = new Float32Array(particleCount * 3);
+                const sizes = new Float32Array(particleCount);
+                
+                const color = new THREE.Color();
+                
+                for (let i = 0; i < particleCount; i++) {
+                    // Position particles around portal
+                    const radius = Math.random() * 15 + 5;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.random() * Math.PI;
+                    
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = radius * Math.cos(phi) * (Math.random() - 0.5) * 2;
+                    
+                    // Color variation from orange to cyan
+                    color.setHSL(0.1 + Math.random() * 0.4, 1, 0.5 + Math.random() * 0.3);
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                    
+                    sizes[i] = Math.random() * 2 + 1;
+                }
+                
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+                
+                const material = new THREE.PointsMaterial({
+                    size: 0.1,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8,
+                    blending: THREE.AdditiveBlending
+                });
+                
+                this.particles = new THREE.Points(geometry, material);
+                this.portalGroup.add(this.particles);
+            }
+
+            createRuneSymbols() {
+                const runes = ['ᚷ', 'ᚨ', 'ᚦ', 'ᚱ', 'ᚠ', 'ᛁ'];
+                const runeRadius = 6;
+                
+                runes.forEach((rune, index) => {
+                    const angle = (index / runes.length) * Math.PI * 2;
+                    const x = Math.cos(angle) * runeRadius;
+                    const y = Math.sin(angle) * runeRadius;
+                    
+                    // Create canvas for rune
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 64;
+                    const context = canvas.getContext('2d');
+                    
+                    context.font = '48px serif';
+                    context.fillStyle = '#4ecdc4';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'middle';
+                    context.fillText(rune, 32, 32);
+                    
+                    const texture = new THREE.CanvasTexture(canvas);
+                    const material = new THREE.SpriteMaterial({
+                        map: texture,
+                        transparent: true
+                    });
+                    
+                    const sprite = new THREE.Sprite(material);
+                    sprite.position.set(x, y, 0);
+                    sprite.scale.set(0.8, 0.8, 1);
+                    sprite.userData = { 
+                        rune: rune,
+                        originalScale: 0.8,
+                        glowPhase: index * Math.PI / 3
+                    };
+                    
+                    this.runeSymbols.push(sprite);
+                    this.portalGroup.add(sprite);
+                });
+            }
+
+            async setupLighting() {
+                this.updateLoadingProgress(85, 'Igniting Mystical Illumination...');
+                
+                // Ambient cosmic light
+                const ambientLight = new THREE.AmbientLight(0x4ecdc4, 0.4);
+                this.scene.add(ambientLight);
+                
+                // Main portal light
+                const portalLight = new THREE.PointLight(0xffa500, 2, 30);
+                portalLight.position.set(0, 0, 5);
+                portalLight.castShadow = true;
+                portalLight.shadow.mapSize.width = 1024;
+                portalLight.shadow.mapSize.height = 1024;
+                this.scene.add(portalLight);
+                
+                // Directional rim light
+                const rimLight = new THREE.DirectionalLight(0x4ecdc4, 0.8);
+                rimLight.position.set(10, 10, 5);
+                this.scene.add(rimLight);
+                
+                // Store lights for animation
+                this.lights = {
+                    ambient: ambientLight,
+                    portal: portalLight,
+                    rim: rimLight
+                };
+            }
+
+            setupInteractions() {
+                this.updateLoadingProgress(90, 'Calibrating Reality Interface...');
+                
+                // Mouse/touch interaction
+                this.renderer.domElement.addEventListener('click', (event) => {
+                    this.handlePortalClick(event);
+                });
+                
+                this.renderer.domElement.addEventListener('mousemove', (event) => {
+                    this.handleMouseMove(event);
+                });
+                
+                // Keyboard controls
+                window.addEventListener('keydown', (event) => {
+                    this.handleKeyPress(event);
+                });
+                
+                // UI controls
+                document.querySelectorAll('.quality-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setQuality(e.target.dataset.quality);
+                    });
+                });
+                
+                // Resize handling
+                window.addEventListener('resize', () => {
+                    this.handleResize();
+                });
+            }
+
+            handlePortalClick(event) {
+                // Update mouse position
+                const rect = this.renderer.domElement.getBoundingClientRect();
+                this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                // Raycast for interactions
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(this.portalGroup.children, true);
+                
+                if (intersects.length > 0) {
+                    this.activatePortal(intersects[0].point);
+                }
+            }
+
+            activatePortal(point) {
+                this.portalState.activated = true;
+                this.portalState.energy = Math.min(this.portalState.energy + 0.2, 1.0);
+                
+                // Create energy pulse effect
+                this.createEnergyPulse(point);
+                
+                // Update portal status
+                document.getElementById('portal-status').textContent = 'ACTIVE';
+                
+                // Trigger reality collapse effect
+                this.triggerRealityCollapse();
+                
+                console.log('🌌 Portal Activated - Reality Collapsing...');
+            }
+
+            createEnergyPulse(point) {
+                const pulseGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+                const pulseMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x4ecdc4,
+                    transparent: true,
+                    opacity: 1
+                });
+                
+                const pulse = new THREE.Mesh(pulseGeometry, pulseMaterial);
+                pulse.position.copy(point);
+                this.scene.add(pulse);
+                
+                // Animate pulse expansion
+                const startTime = this.clock.getElapsedTime();
+                const animatePulse = () => {
+                    const elapsed = this.clock.getElapsedTime() - startTime;
+                    const scale = 1 + elapsed * 10;
+                    const opacity = Math.max(0, 1 - elapsed * 2);
+                    
+                    pulse.scale.setScalar(scale);
+                    pulse.material.opacity = opacity;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(animatePulse);
+                    } else {
+                        this.scene.remove(pulse);
+                        pulse.geometry.dispose();
+                        pulse.material.dispose();
+                    }
+                };
+                animatePulse();
+            }
+
+            triggerRealityCollapse() {
+                // Animate reality distortion
+                const originalFov = this.camera.fov;
+                let distortionPhase = 0;
+                
+                const distortReality = () => {
+                    distortionPhase += 0.1;
+                    this.camera.fov = originalFov + Math.sin(distortionPhase) * 5;
+                    this.camera.updateProjectionMatrix();
+                    
+                    // Distort energy rings
+                    this.energyRings.forEach((ring, index) => {
+                        ring.scale.setScalar(1 + Math.sin(distortionPhase + index) * 0.1);
+                    });
+                    
+                    if (distortionPhase < Math.PI * 2) {
+                        requestAnimationFrame(distortReality);
+                    } else {
+                        this.camera.fov = originalFov;
+                        this.camera.updateProjectionMatrix();
+                    }
+                };
+                distortReality();
+            }
+
+            handleKeyPress(event) {
+                const destinations = ['portal', 'gallery', 'workshop', 'about', 'store', 'archive'];
+                const key = parseInt(event.key);
+                
+                if (key >= 1 && key <= 6) {
+                    this.navigateToDestination(destinations[key - 1]);
+                }
+                
+                // Quality controls
+                if (event.key.toLowerCase() === 'q') {
+                    this.toggleQuality();
+                }
+            }
+
+            navigateToDestination(destination) {
+                console.log(`🌌 Navigating to: ${destination}`);
+                this.portalState.currentDestination = destination;
+                
+                // Update status message
+                const statusElement = document.querySelector('.status-message');
+                statusElement.textContent = `Transitioning to ${destination.charAt(0).toUpperCase() + destination.slice(1)}...`;
+                
+                // Trigger navigation animation
+                this.triggerNavigation(destination);
+            }
+
+            triggerNavigation(destination) {
+                // Create navigation effect based on destination
+                const colors = {
+                    portal: 0xffa500,
+                    gallery: 0x9b59b6,
+                    workshop: 0xe74c3c,
+                    about: 0x3498db,
+                    store: 0xf1c40f,
+                    archive: 0x2ecc71
+                };
+                
+                const targetColor = colors[destination] || 0xffa500;
+                
+                // Animate scene color transition
+                const startColor = new THREE.Color(this.scene.background);
+                const endColor = new THREE.Color(targetColor).multiplyScalar(0.1);
+                
+                let progress = 0;
+                const animateTransition = () => {
+                    progress += 0.02;
+                    this.scene.background.lerpColors(startColor, endColor, progress);
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateTransition);
+                    }
+                };
+                animateTransition();
+            }
+
+            startAnimation() {
+                this.animate();
+            }
+
+            animate() {
+                this.animationId = requestAnimationFrame(() => this.animate());
+                
+                const elapsedTime = this.clock.getElapsedTime();
+                const deltaTime = this.clock.getDelta();
+                
+                // Update performance monitor
+                this.updatePerformanceMonitor(deltaTime);
+                
+                // Animate portal components
+                this.animatePortal(elapsedTime);
+                
+                // Update controls
+                this.controls.update();
+                
+                // Render scene
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            animatePortal(elapsedTime) {
+                // Rotate energy rings
+                this.energyRings.forEach((ring, index) => {
+                    ring.rotation.x += ring.userData.rotationSpeed;
+                    ring.rotation.y += ring.userData.rotationSpeed * 0.5;
+                    ring.position.y = Math.sin(elapsedTime + ring.userData.floatOffset) * 0.5;
+                });
+                
+                // Animate particle system
+                if (this.particles) {
+                    this.particles.rotation.y = elapsedTime * 0.1;
+                    
+                    // Pulse particle opacity
+                    this.particles.material.opacity = 0.6 + Math.sin(elapsedTime * 2) * 0.2;
+                }
+                
+                // Animate rune symbols
+                this.runeSymbols.forEach((rune, index) => {
+                    const glowIntensity = 0.8 + Math.sin(elapsedTime * 2 + rune.userData.glowPhase) * 0.2;
+                    rune.scale.setScalar(rune.userData.originalScale * glowIntensity);
+                    rune.material.opacity = glowIntensity;
+                });
+                
+                // Pulse portal lights based on energy
+                if (this.lights) {
+                    const energyPulse = 0.8 + Math.sin(elapsedTime * 3) * 0.2 * this.portalState.energy;
+                    this.lights.portal.intensity = 2 * energyPulse;
+                    this.lights.rim.intensity = 0.8 * energyPulse;
+                }
+            }
+
+            updatePerformanceMonitor(deltaTime) {
+                this.performanceMonitor.frameCount++;
+                const currentTime = performance.now();
+                
+                if (currentTime >= this.performanceMonitor.lastTime + 1000) {
+                    this.performanceMonitor.fps = this.performanceMonitor.frameCount;
+                    this.performanceMonitor.frameCount = 0;
+                    this.performanceMonitor.lastTime = currentTime;
+                    
+                    // Update UI
+                    document.getElementById('fps-counter').textContent = this.performanceMonitor.fps;
+                    
+                    // Auto-adjust quality if needed
+                    if (this.performanceMonitor.quality === 'auto') {
+                        this.autoAdjustQuality();
+                    }
+                }
+            }
+
+            autoAdjustQuality() {
+                const targetFPS = 30;
+                const currentFPS = this.performanceMonitor.fps;
+                
+                if (currentFPS < targetFPS * 0.8) {
+                    // Reduce quality
+                    this.optimizeForPerformance();
+                } else if (currentFPS > targetFPS * 1.2) {
+                    // Increase quality if possible
+                    this.enhanceQuality();
+                }
+            }
+
+            setQuality(quality) {
+                this.performanceMonitor.quality = quality;
+                
+                // Update UI
+                document.querySelectorAll('.quality-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.quality === quality);
+                });
+                
+                // Apply quality settings
+                switch (quality) {
+                    case 'low':
+                        this.applyLowQuality();
+                        break;
+                    case 'high':
+                        this.applyHighQuality();
+                        break;
+                    default:
+                        this.applyAutoQuality();
+                }
+            }
+
+            applyLowQuality() {
+                this.renderer.setPixelRatio(1);
+                if (this.particles) {
+                    this.particles.material.size = 0.05;
+                }
+                this.energyRings.forEach(ring => {
+                    ring.material.transparent = true;
+                    ring.material.opacity = 0.5;
+                });
+            }
+
+            applyHighQuality() {
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                if (this.particles) {
+                    this.particles.material.size = 0.15;
+                }
+                this.energyRings.forEach(ring => {
+                    ring.material.opacity = 0.8;
+                });
+            }
+
+            updateLoadingProgress(progress, message) {
+                document.getElementById('loading-progress').style.width = `${progress}%`;
+                document.getElementById('loading-message').textContent = message;
+            }
+
+            async showPortal() {
+                this.updateLoadingProgress(100, 'Portal Manifestation Complete');
+                
+                setTimeout(() => {
+                    this.loadingScreen.style.opacity = '0';
+                    this.portalUI.classList.add('active');
+                    this.statusMessage.classList.add('active');
+                    
+                    setTimeout(() => {
+                        this.loadingScreen.style.display = 'none';
+                    }, 1000);
+                }, 1000);
+                
+                console.log(`
+╔══════════════════════════════════════╗
+║     THE37thMOVE ADVANCED PORTAL      ║
+║                                      ║
+║  🌌 Portal Status: FULLY ACTIVE     ║
+║  ⚡ Reality Engine: OPERATIONAL     ║
+║  🔮 Quantum State: SUPERPOSITION    ║
+║  🎮 Controls: RESPONSIVE            ║
+║                                      ║
+║  Click portal to activate energy     ║
+║  Press 1-6 for cosmic destinations  ║
+║  Press Q to toggle quality           ║
+╚══════════════════════════════════════╝`);
+            }
+
+            showError(message) {
+                this.loadingScreen.innerHTML = `
+                    <div class="cosmic-title" style="color: #e74c3c;">Portal Error</div>
+                    <div class="loading-message" style="color: #e74c3c;">${message}</div>
+                    <div style="margin-top: 2rem; color: #ffa500;">
+                        Please refresh to retry portal manifestation
+                    </div>
+                `;
+            }
+
+            handleResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            dispose() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                
+                if (this.renderer) {
+                    this.renderer.dispose();
+                }
+                
+                if (this.controls) {
+                    this.controls.dispose();
+                }
+                
+                // Dispose geometries and materials
+                this.scene.traverse((child) => {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(mat => mat.dispose());
+                        } else {
+                            child.material.dispose();
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize the Advanced Cosmic Portal
+        document.addEventListener('DOMContentLoaded', () => {
+            const portal = new AdvancedCosmicPortal();
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', () => {
+                portal.dispose();
+            });
+        });
+    </script>
+</body>
+</html>

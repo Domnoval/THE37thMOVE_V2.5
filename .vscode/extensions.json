@@ -1,0 +1,94 @@
+{
+  "recommendations": [
+    // Essential TypeScript/JavaScript
+    "ms-vscode.vscode-typescript-next",
+    "bradlc.vscode-tailwindcss",
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "ms-vscode.vscode-json",
+    
+    // React development
+    "dsznajder.es7-react-js-snippets",
+    "formulahendry.auto-rename-tag",
+    "bradlc.vscode-tailwindcss",
+    "steoates.autoimport-es6-ts",
+    
+    // Testing
+    "vitest.explorer",
+    "ms-vscode.test-adapter-converter",
+    "hbenl.vscode-test-explorer",
+    
+    // Git and version control
+    "eamodio.gitlens",
+    "github.vscode-github-actions",
+    "github.copilot",
+    "github.copilot-chat",
+    
+    // Code quality and formatting
+    "streetsidesoftware.code-spell-checker",
+    "usernamehw.errorlens",
+    "christian-kohler.path-intellisense",
+    "formulahendry.auto-close-tag",
+    "ms-vscode.vscode-typescript-next",
+    
+    // Debugging and development
+    "ms-vscode.js-debug",
+    "firefox-devtools.vscode-firefox-debug",
+    "ms-vscode.vscode-edge-debug2",
+    
+    // Productivity
+    "pkief.material-icon-theme",
+    "ms-vscode.sublime-keybindings",
+    "alefragnani.bookmarks",
+    "gruntfuggly.todo-tree",
+    "aaron-bond.better-comments",
+    
+    // AI-specific extensions
+    "github.copilot",
+    "github.copilot-chat",
+    "tabnine.tabnine-vscode",
+    
+    // Canvas and graphics
+    "ms-vscode.hexeditor",
+    "tomoki1207.pdf",
+    
+    // Markdown and documentation
+    "yzhang.markdown-all-in-one",
+    "davidanson.vscode-markdownlint",
+    "shd101wyy.markdown-preview-enhanced",
+    
+    // Environment and configuration
+    "ms-vscode-remote.remote-containers",
+    "ms-dotnettools.dotnet-interactive-vscode",
+    "redhat.vscode-yaml",
+    
+    // Performance and monitoring
+    "wix.vscode-import-cost",
+    "formulahendry.code-runner",
+    "ritwickdey.liveserver",
+    
+    // Database and backend
+    "mtxr.sqltools",
+    "supabase.supabase-vscode",
+    
+    // Utility extensions
+    "christian-kohler.npm-intellisense",
+    "ms-vscode.vscode-npm-script",
+    "eg2.vscode-npm-script",
+    "bradlc.vscode-tailwindcss",
+    "formulahendry.auto-rename-tag",
+    "ms-vscode.powershell",
+    
+    // Theme and UI
+    "zhuangtongfa.material-theme",
+    "equinusocio.vsc-material-theme",
+    "github.github-vscode-theme",
+    "monokai.theme-monokai-pro-vscode"
+  ],
+  "unwantedRecommendations": [
+    "ms-vscode.vscode-typescript",
+    "hookyqr.beautify",
+    "ms-vscode.node-debug",
+    "ms-vscode.node-debug2"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Launch React App",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/awesome-website/frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173,
+      "webRoot": "${workspaceFolder}/awesome-website/frontend/src",
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "envFile": "${workspaceFolder}/awesome-website/frontend/.env.local"
+    },
+    {
+      "name": "Debug React App (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/awesome-website/frontend/src",
+      "sourceMaps": true,
+      "userDataDir": false,
+      "runtimeArgs": [
+        "--disable-web-security",
+        "--disable-features=VizDisplayCompositor"
+      ],
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/**"
+      ],
+      "trace": "verbose",
+      "pathMappings": {
+        "@/*": "${webRoot}/*",
+        "@/components/*": "${webRoot}/components/*",
+        "@/types/*": "${webRoot}/types/*",
+        "@/utils/*": "${webRoot}/utils/*",
+        "@/hooks/*": "${webRoot}/hooks/*",
+        "@/services/*": "${webRoot}/services/*",
+        "@/stores/*": "${webRoot}/stores/*",
+        "@/assets/*": "${webRoot}/assets/*",
+        "@/ai/*": "${webRoot}/ai/*",
+        "@/canvas/*": "${webRoot}/canvas/*"
+      }
+    },
+    {
+      "name": "Debug React App (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/awesome-website/frontend/src",
+      "sourceMaps": true,
+      "userDataDir": false,
+      "runtimeArgs": [
+        "--disable-web-security",
+        "--disable-features=VizDisplayCompositor"
+      ],
+      "skipFiles": [
+        "<node_internals>/**",
+        "**/node_modules/**"
+      ],
+      "pathMappings": {
+        "@/*": "${webRoot}/*",
+        "@/components/*": "${webRoot}/components/*",
+        "@/types/*": "${webRoot}/types/*",
+        "@/utils/*": "${webRoot}/utils/*",
+        "@/hooks/*": "${webRoot}/hooks/*",
+        "@/services/*": "${webRoot}/services/*",
+        "@/stores/*": "${webRoot}/stores/*",
+        "@/assets/*": "${webRoot}/assets/*",
+        "@/ai/*": "${webRoot}/ai/*",
+        "@/canvas/*": "${webRoot}/canvas/*"
+      }
+    },
+    {
+      "name": "Debug Vitest Tests",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/awesome-website/frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "test", "--", "--run"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "test"
+      }
+    },
+    {
+      "name": "Debug Current Test File",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/awesome-website/frontend",
+      "program": "${workspaceFolder}/awesome-website/frontend/node_modules/vitest/vitest.mjs",
+      "args": ["run", "${relativeFile}"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "NODE_ENV": "test"
+      }
+    },
+    {
+      "name": "Debug Netlify Functions",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["netlify", "dev"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "envFile": "${workspaceFolder}/.env.local"
+    },
+    {
+      "name": "Debug Supabase Edge Function",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["supabase", "functions", "serve", "--debug"],
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "SUPABASE_DEBUG": "true"
+      }
+    },
+    {
+      "name": "Attach to Chrome",
+      "type": "chrome",
+      "request": "attach",
+      "port": 9222,
+      "webRoot": "${workspaceFolder}/awesome-website/frontend/src",
+      "sourceMaps": true,
+      "pathMappings": {
+        "@/*": "${webRoot}/*",
+        "@/components/*": "${webRoot}/components/*",
+        "@/types/*": "${webRoot}/types/*",
+        "@/utils/*": "${webRoot}/utils/*",
+        "@/hooks/*": "${webRoot}/hooks/*",
+        "@/services/*": "${webRoot}/services/*",
+        "@/stores/*": "${webRoot}/stores/*",
+        "@/assets/*": "${webRoot}/assets/*",
+        "@/ai/*": "${webRoot}/ai/*",
+        "@/canvas/*": "${webRoot}/canvas/*"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch App and Debug",
+      "configurations": [
+        "Launch React App",
+        "Debug React App (Chrome)"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "Full Stack Debug",
+      "configurations": [
+        "Launch React App",
+        "Debug Netlify Functions",
+        "Debug React App (Chrome)"
+      ],
+      "stopAll": true
+    }
+  ]
+}

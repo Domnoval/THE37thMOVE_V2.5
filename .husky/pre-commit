@@ -1,0 +1,8 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Navigate to frontend directory
+cd awesome-website/frontend
+
+# Run lint-staged
+npx lint-staged

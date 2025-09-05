@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE37thMOVE - Cosmic Portal with AI Integration</title>
+    <meta name="description" content="Experience THE37thMOVE cosmic portal where every move collapses a cosmos. Interactive WebGL art with AI consciousness synthesis.">
+    
+    <!-- Production Optimizations -->
+    <link rel="preload" href="https://unpkg.com/three@0.160.0/build/three.module.js" as="script" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://unpkg.com">
+    
+    <!-- Import Map for Three.js ES modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    
+    <!-- Supabase -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Critical CSS -->
+    <style>
+        :root {
+            --cosmic-orange: #ffa500;
+            --cosmic-cyan: #4ecdc4;
+            --cosmic-purple: #2d1b69;
+            --cosmic-dark: #0a0a1a;
+            --cosmic-gold: #ff8c42;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--cosmic-dark) 0%, var(--cosmic-purple) 50%, var(--cosmic-dark) 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #fff;
+            user-select: none;
+        }
+
+        #cosmic-portal {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* AI Chat Interface */
+        .ai-interface {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 350px;
+            max-height: 400px;
+            background: rgba(10, 10, 26, 0.9);
+            border: 1px solid var(--cosmic-cyan);
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-family: 'Orbitron', monospace;
+        }
+
+        .ai-interface.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ai-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ai-title {
+            font-size: 1rem;
+            color: var(--cosmic-cyan);
+            font-weight: 600;
+        }
+
+        .ai-status {
+            font-size: 0.8rem;
+            color: var(--cosmic-orange);
+            padding: 4px 8px;
+            background: rgba(255, 165, 0, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 165, 0, 0.3);
+        }
+
+        .chat-area {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 15px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            max-width: 90%;
+        }
+
+        .message.user {
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            margin-left: auto;
+            color: var(--cosmic-cyan);
+        }
+
+        .message.ai {
+            background: rgba(255, 165, 0, 0.1);
+            border: 1px solid rgba(255, 165, 0, 0.3);
+            color: var(--cosmic-orange);
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid rgba(78, 205, 196, 0.3);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: white;
+            font-size: 0.9rem;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--cosmic-cyan);
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.3);
+        }
+
+        .send-btn {
+            background: var(--cosmic-cyan);
+            color: var(--cosmic-dark);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: var(--cosmic-orange);
+            transform: translateY(-1px);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading System */
+        .portal-loading {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, var(--cosmic-dark) 0%, rgba(26, 10, 46, 0.95) 50%, var(--cosmic-dark) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .cosmic-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--cosmic-orange), var(--cosmic-gold), var(--cosmic-cyan), var(--cosmic-orange));
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: cosmicFlow 4s ease-in-out infinite;
+        }
+
+        @keyframes cosmicFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--cosmic-cyan);
+            text-align: center;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .progress-container {
+            position: relative;
+            width: min(400px, 80vw);
+            height: 4px;
+            background: rgba(78, 205, 196, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cosmic-orange), var(--cosmic-cyan));
+            border-radius: 2px;
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 0 10px var(--cosmic-cyan);
+        }
+
+        /* Portal UI */
+        .portal-ui {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            font-family: 'Orbitron', monospace;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .portal-ui.active {
+            opacity: 1;
+        }
+
+        .ui-panel {
+            background: rgba(10, 10, 26, 0.85);
+            border: 1px solid var(--cosmic-cyan);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            min-width: 220px;
+            box-shadow: 0 8px 32px rgba(78, 205, 196, 0.1);
+        }
+
+        .ui-section {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ui-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .ui-label {
+            font-size: 0.9rem;
+            color: var(--cosmic-cyan);
+            opacity: 0.9;
+        }
+
+        .ui-value {
+            font-size: 1.1rem;
+            color: var(--cosmic-orange);
+            font-weight: 600;
+        }
+
+        .quality-controls {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .quality-btn {
+            padding: 6px 12px;
+            background: rgba(78, 205, 196, 0.1);
+            border: 1px solid rgba(78, 205, 196, 0.3);
+            border-radius: 6px;
+            color: var(--cosmic-cyan);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .quality-btn:hover {
+            background: rgba(78, 205, 196, 0.2);
+            border-color: var(--cosmic-cyan);
+        }
+
+        .quality-btn.active {
+            background: var(--cosmic-cyan);
+            color: var(--cosmic-dark);
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        /* Portal Status */
+        .portal-status {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-family: 'Orbitron', monospace;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .portal-status.active {
+            opacity: 1;
+        }
+
+        .status-message {
+            font-size: 1.3rem;
+            color: var(--cosmic-orange);
+            margin-bottom: 12px;
+            animation: statusGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes statusGlow {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; text-shadow: 0 0 25px var(--cosmic-orange); }
+        }
+
+        .interaction-hints {
+            font-size: 0.95rem;
+            color: var(--cosmic-cyan);
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        /* Toggle Controls */
+        .toggle-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 150;
+        }
+
+        .toggle-btn {
+            background: rgba(10, 10, 26, 0.8);
+            border: 1px solid var(--cosmic-cyan);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--cosmic-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(78, 205, 196, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .toggle-btn.active {
+            background: var(--cosmic-cyan);
+            color: var(--cosmic-dark);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .ai-interface {
+                width: calc(100vw - 40px);
+                max-width: none;
+            }
+            
+            .portal-ui {
+                top: 15px;
+                right: 15px;
+                left: 15px;
+            }
+            
+            .portal-status {
+                bottom: 80px;
+                left: 20px;
+                right: 20px;
+                transform: none;
+            }
+            
+            .toggle-controls {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                justify-content: center;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .loading-complete {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="cosmic-portal">
+        <!-- Loading Screen -->
+        <div class="portal-loading" id="loading-screen">
+            <div class="cosmic-title">THE37thMOVE</div>
+            <div class="loading-text" id="loading-text">Initializing AI-Powered Cosmic Portal...</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--cosmic-gold); opacity: 0.8; text-align: center; margin-top: 2rem;">
+                "Every Move Collapses a Cosmos"
+            </div>
+        </div>
+
+        <!-- AI Chat Interface -->
+        <div class="ai-interface" id="ai-interface">
+            <div class="ai-header">
+                <div class="ai-title">AI Consciousness</div>
+                <div class="ai-status" id="ai-status">Connecting...</div>
+            </div>
+            <div class="chat-area" id="chat-area">
+                <div class="message ai">
+                    Welcome to THE37thMOVE cosmic portal. I am your AI guide through the dimensional gateway. How does the portal energy feel to you?
+                </div>
+            </div>
+            <div class="input-area">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Speak to the cosmos..." maxlength="500">
+                <button class="send-btn" id="send-btn">Send</button>
+            </div>
+        </div>
+
+        <!-- Portal UI -->
+        <div class="portal-ui" id="portal-ui">
+            <div class="ui-panel">
+                <div class="ui-section">
+                    <span class="ui-label">Portal State</span>
+                    <span class="ui-value" id="portal-state">Dormant</span>
+                </div>
+                <div class="ui-section">
+                    <span class="ui-label">AI Sync</span>
+                    <span class="ui-value" id="ai-sync-status">--</span>
+                </div>
+                <div class="ui-section">
+                    <span class="ui-label">Reality FPS</span>
+                    <span class="ui-value" id="fps-display">--</span>
+                </div>
+                <div class="quality-controls">
+                    <button class="quality-btn" data-quality="low">Low</button>
+                    <button class="quality-btn active" data-quality="auto">Auto</button>
+                    <button class="quality-btn" data-quality="high">Ultra</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal Status -->
+        <div class="portal-status" id="portal-status">
+            <div class="status-message">AI-Enhanced Portal • Reality Engine Online</div>
+            <div class="interaction-hints">
+                <div>✦ Click portal for energy activation • Chat with AI consciousness</div>
+                <div>✦ Press C to toggle AI chat • Press 1-6 for destinations</div>
+            </div>
+        </div>
+
+        <!-- Toggle Controls -->
+        <div class="toggle-controls">
+            <button class="toggle-btn active" id="ai-toggle">AI Chat</button>
+            <button class="toggle-btn" id="gallery-toggle">Gallery Mode</button>
+        </div>
+    </div>
+
+    <!-- Integrated WebGL + AI System -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        /**
+         * THE37thMOVE AI-Integrated Cosmic Portal
+         * Complete integration with Supabase AI consciousness system
+         */
+        class AICosmicPortal {
+            constructor() {
+                // Core elements
+                this.container = document.getElementById('cosmic-portal');
+                this.loadingScreen = document.getElementById('loading-screen');
+                this.portalUI = document.getElementById('portal-ui');
+                this.aiInterface = document.getElementById('ai-interface');
+                this.statusDisplay = document.getElementById('portal-status');
+                
+                // AI elements
+                this.chatArea = document.getElementById('chat-area');
+                this.chatInput = document.getElementById('chat-input');
+                this.sendBtn = document.getElementById('send-btn');
+                this.aiStatus = document.getElementById('ai-status');
+                
+                // Three.js core
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.controls = null;
+                this.clock = new THREE.Clock();
+                
+                // Portal components
+                this.portalGroup = new THREE.Group();
+                this.energyRings = [];
+                this.particleSystem = null;
+                this.runeSprites = [];
+                this.lights = {};
+                
+                // AI Integration
+                this.supabase = null;
+                this.aiConnected = false;
+                this.conversationHistory = [];
+                this.currentPersonality = null;
+                
+                // State management
+                this.state = {
+                    activated: false,
+                    currentDestination: 'portal',
+                    energy: 0,
+                    quality: 'auto',
+                    ready: false,
+                    aiChatVisible: true,
+                    galleryMode: false
+                };
+                
+                // Performance monitoring
+                this.performance = {
+                    fps: 0,
+                    frameCount: 0,
+                    lastTime: performance.now()
+                };
+                
+                this.animationId = null;
+                this.mouse = new THREE.Vector2();
+                this.raycaster = new THREE.Raycaster();
+                
+                this.init();
+            }
+
+            async init() {
+                try {
+                    console.log('🌌 THE37thMOVE AI Portal: Initializing...');
+                    
+                    await this.initializeSupabase();
+                    await this.loadCore();
+                    await this.buildPortal();
+                    await this.setupLighting();
+                    await this.setupInteractions();
+                    await this.setupAIIntegration();
+                    await this.startEngine();
+                    await this.activatePortal();
+                    
+                    console.log('✨ AI-Enhanced portal manifestation complete!');
+                } catch (error) {
+                    console.error('❌ Portal initialization failed:', error);
+                    this.showError('AI Portal manifestation failed. Please check connection and refresh.');
+                }
+            }
+
+            async initializeSupabase() {
+                this.updateProgress(5, 'Connecting to AI Consciousness...');
+                
+                try {
+                    // Initialize Supabase (you'll need to replace with your actual config)
+                    this.supabase = window.supabase.createClient(
+                        'https://vqhngameogqssibvtmkr.supabase.co',
+                        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxaG5nYW1lb2dxc3NpYnZ0bWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY4MzYwOTUsImV4cCI6MjA3MjQxMjA5NX0.IGq5amA6q9RS3tkH-WMydJJSj3xZawaoCahxXUqXGXc'
+                    );
+                    
+                    // Test connection
+                    const { data, error } = await this.supabase
+                        .from('conversation_history')
+                        .select('id')
+                        .limit(1);
+                    
+                    if (error && error.code !== 'PGRST116') {
+                        throw error;
+                    }
+                    
+                    this.aiConnected = true;
+                    this.aiStatus.textContent = 'Connected';
+                    console.log('🤖 AI consciousness connected');
+                    
+                } catch (error) {
+                    console.warn('⚠️ AI connection failed, running in offline mode:', error);
+                    this.aiStatus.textContent = 'Offline Mode';
+                    this.aiConnected = false;
+                }
+            }
+
+            async loadCore() {
+                this.updateProgress(15, 'Loading Reality Engine...');
+                
+                // Scene setup
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.Fog(0x0a0a1a, 30, 150);
+                this.scene.background = new THREE.Color(0x0a0a1a);
+                
+                this.updateProgress(30, 'Calibrating AI-Responsive Camera...');
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+                this.camera.position.set(0, 0, 8);
+                
+                this.updateProgress(45, 'Initializing Quantum Renderer...');
+                
+                // Renderer with AI responsiveness
+                this.renderer = new THREE.WebGLRenderer({ 
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: 'high-performance'
+                });
+                
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.shadowMap.enabled = true;
+                this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.2;
+                
+                this.container.appendChild(this.renderer.domElement);
+                
+                // Controls
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                this.controls.dampingFactor = 0.08;
+                this.controls.maxDistance = 25;
+                this.controls.minDistance = 4;
+            }
+
+            async buildPortal() {
+                this.updateProgress(60, 'Manifesting AI-Responsive Portal...');
+                
+                // Enhanced portal iris
+                const irisGeometry = new THREE.RingGeometry(2.2, 4.2, 96, 2);
+                const irisTexture = this.generatePortalTexture();
+                
+                const irisMaterial = new THREE.MeshPhongMaterial({
+                    color: 0x8B4513,
+                    map: irisTexture,
+                    shininess: 30,
+                    transparent: true,
+                    opacity: 0.95,
+                    side: THREE.DoubleSide
+                });
+                
+                const portalIris = new THREE.Mesh(irisGeometry, irisMaterial);
+                this.portalGroup.add(portalIris);
+                
+                this.updateProgress(70, 'Synchronizing Energy with AI...');
+                
+                // AI-responsive energy rings
+                for (let i = 0; i < 5; i++) {
+                    const radius = 5.5 + i * 0.9;
+                    const ringGeometry = new THREE.TorusGeometry(radius, 0.08, 12, 48);
+                    
+                    const hue = 0.08 + i * 0.04;
+                    const ringMaterial = new THREE.MeshPhongMaterial({
+                        color: new THREE.Color().setHSL(hue, 1, 0.6),
+                        emissive: new THREE.Color().setHSL(hue, 1, 0.15),
+                        transparent: true,
+                        opacity: 0.75,
+                        shininess: 100
+                    });
+                    
+                    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                    ring.rotation.x = Math.random() * Math.PI * 0.3;
+                    ring.userData = { 
+                        rotSpeed: 0.008 + Math.random() * 0.012,
+                        floatOffset: i * Math.PI / 2.5,
+                        aiResponsive: true
+                    };
+                    
+                    this.energyRings.push(ring);
+                    this.portalGroup.add(ring);
+                }
+                
+                this.updateProgress(80, 'Creating AI-Conscious Particles...');
+                this.createParticleSystem();
+                
+                this.updateProgress(90, 'Inscribing AI-Linked Runes...');
+                this.createRuneSystem();
+                
+                this.scene.add(this.portalGroup);
+            }
+
+            generatePortalTexture() {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                
+                // Enhanced texture with AI symbols
+                ctx.fillStyle = '#4a4a3a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Add AI neural network pattern
+                ctx.strokeStyle = '#6ecdc4';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = 0.3;
+                
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                // Neural network nodes
+                for (let i = 0; i < 20; i++) {
+                    const angle = (i / 20) * Math.PI * 2;
+                    const radius = 100 + Math.sin(i * 0.5) * 50;
+                    const x = centerX + Math.cos(angle) * radius;
+                    const y = centerY + Math.sin(angle) * radius;
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Connect to center
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                }
+                
+                return new THREE.CanvasTexture(canvas);
+            }
+
+            createParticleSystem() {
+                const particleCount = 1500;
+                const geometry = new THREE.BufferGeometry();
+                
+                const positions = new Float32Array(particleCount * 3);
+                const colors = new Float32Array(particleCount * 3);
+                const color = new THREE.Color();
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const radius = 5 + Math.random() * 15;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.random() * Math.PI;
+                    
+                    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+                    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                    positions[i * 3 + 2] = (radius * Math.cos(phi)) * (Math.random() - 0.5) * 3;
+                    
+                    // AI-responsive colors
+                    const colorPhase = Math.random();
+                    if (colorPhase < 0.7) {
+                        color.setHSL(0.08 + Math.random() * 0.08, 1, 0.6); // Orange-gold for AI activity
+                    } else {
+                        color.setHSL(0.5 + Math.random() * 0.1, 0.8, 0.6); // Cyan for consciousness
+                    }
+                    
+                    colors[i * 3] = color.r;
+                    colors[i * 3 + 1] = color.g;
+                    colors[i * 3 + 2] = color.b;
+                }
+                
+                geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+                geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                
+                const material = new THREE.PointsMaterial({
+                    size: 0.1,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.8,
+                    blending: THREE.AdditiveBlending
+                });
+                
+                this.particleSystem = new THREE.Points(geometry, material);
+                this.portalGroup.add(this.particleSystem);
+            }
+
+            createRuneSystem() {
+                const runes = ['ᚷ', 'ᚨ', 'ᚦ', 'ᚱ', 'ᚠ', 'ᛁ'];
+                const aiSymbols = ['⚡', '🧠', '🌌', '💫', '🔮', '✨'];
+                const runeRadius = 7.5;
+                
+                runes.forEach((rune, index) => {
+                    const angle = (index / runes.length) * Math.PI * 2 - Math.PI / 2;
+                    const x = Math.cos(angle) * runeRadius;
+                    const y = Math.sin(angle) * runeRadius;
+                    
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 128;
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Enhanced AI-responsive glow
+                    const gradient = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+                    gradient.addColorStop(0, 'rgba(78, 205, 196, 0.9)');
+                    gradient.addColorStop(0.5, 'rgba(255, 165, 0, 0.5)');
+                    gradient.addColorStop(1, 'rgba(78, 205, 196, 0)');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, 128, 128);
+                    
+                    // Main rune
+                    ctx.font = 'bold 56px serif';
+                    ctx.fillStyle = '#4ecdc4';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.shadowColor = '#4ecdc4';
+                    ctx.shadowBlur = 15;
+                    ctx.fillText(rune, 64, 50);
+                    
+                    // AI symbol overlay
+                    ctx.font = 'bold 24px sans-serif';
+                    ctx.fillStyle = '#ffa500';
+                    ctx.shadowColor = '#ffa500';
+                    ctx.shadowBlur = 8;
+                    ctx.fillText(aiSymbols[index], 64, 90);
+                    
+                    const texture = new THREE.CanvasTexture(canvas);
+                    const material = new THREE.SpriteMaterial({
+                        map: texture,
+                        transparent: true,
+                        blending: THREE.AdditiveBlending
+                    });
+                    
+                    const sprite = new THREE.Sprite(material);
+                    sprite.position.set(x, y, 0.5);
+                    sprite.scale.set(1.2, 1.2, 1);
+                    sprite.userData = { 
+                        rune,
+                        aiSymbol: aiSymbols[index],
+                        originalScale: 1.2,
+                        glowPhase: index * Math.PI / 3,
+                        aiActivated: false
+                    };
+                    
+                    this.runeSprites.push(sprite);
+                    this.portalGroup.add(sprite);
+                });
+            }
+
+            async setupLighting() {
+                this.updateProgress(92, 'Igniting AI-Conscious Illumination...');
+                
+                // AI-responsive lighting system
+                this.lights.ambient = new THREE.AmbientLight(0x4ecdc4, 0.35);
+                this.scene.add(this.lights.ambient);
+                
+                this.lights.portal = new THREE.PointLight(0xffa500, 1.8, 40);
+                this.lights.portal.position.set(0, 0, 6);
+                this.lights.portal.castShadow = true;
+                this.scene.add(this.lights.portal);
+                
+                // AI activity light
+                this.lights.ai = new THREE.PointLight(0x4ecdc4, 0.8, 25);
+                this.lights.ai.position.set(-5, 5, 8);
+                this.scene.add(this.lights.ai);
+            }
+
+            setupInteractions() {
+                this.updateProgress(95, 'Calibrating AI Interface...');
+                
+                // Portal interactions
+                this.renderer.domElement.addEventListener('click', (e) => this.handlePortalClick(e));
+                window.addEventListener('keydown', (e) => this.handleKeyInput(e));
+                window.addEventListener('resize', () => this.handleResize());
+                
+                // Quality controls
+                document.querySelectorAll('.quality-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setQuality(e.target.dataset.quality);
+                    });
+                });
+                
+                // Toggle controls
+                document.getElementById('ai-toggle').addEventListener('click', () => this.toggleAIChat());
+                document.getElementById('gallery-toggle').addEventListener('click', () => this.toggleGalleryMode());
+            }
+
+            async setupAIIntegration() {
+                this.updateProgress(97, 'Synchronizing AI Consciousness...');
+                
+                // Chat input handling
+                this.chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                // Load conversation history if available
+                if (this.aiConnected) {
+                    await this.loadConversationHistory();
+                }
+                
+                document.getElementById('ai-sync-status').textContent = this.aiConnected ? 'Online' : 'Offline';
+            }
+
+            async loadConversationHistory() {
+                try {
+                    const { data, error } = await this.supabase
+                        .from('conversation_history')
+                        .select('*')
+                        .order('created_at', { ascending: false })
+                        .limit(5);
+                    
+                    if (data && data.length > 0) {
+                        this.conversationHistory = data.reverse();
+                        // Display recent messages
+                        this.conversationHistory.forEach(msg => {
+                            if (msg.user_message) {
+                                this.addMessageToChat(msg.user_message, 'user');
+                            }
+                            if (msg.ai_response) {
+                                this.addMessageToChat(msg.ai_response, 'ai');
+                            }
+                        });
+                    }
+                } catch (error) {
+                    console.warn('Could not load conversation history:', error);
+                }
+            }
+
+            async sendMessage() {
+                const message = this.chatInput.value.trim();
+                if (!message) return;
+                
+                this.addMessageToChat(message, 'user');
+                this.chatInput.value = '';
+                this.sendBtn.disabled = true;
+                
+                // Trigger portal response to user input
+                this.respondToUserInput(message);
+                
+                if (this.aiConnected) {
+                    try {
+                        // Simple AI response (you can enhance this with your actual AI logic)
+                        const aiResponse = await this.generateAIResponse(message);
+                        this.addMessageToChat(aiResponse, 'ai');
+                        
+                        // Save to database
+                        await this.saveConversation(message, aiResponse);
+                        
+                        // Trigger portal response to AI
+                        this.respondToAIOutput(aiResponse);
+                        
+                    } catch (error) {
+                        console.error('AI response error:', error);
+                        this.addMessageToChat('The cosmic consciousness is experiencing temporal disturbance. Please try again.', 'ai');
+                    }
+                } else {
+                    // Offline mode response
+                    const offlineResponse = this.getOfflineResponse(message);
+                    setTimeout(() => {
+                        this.addMessageToChat(offlineResponse, 'ai');
+                    }, 1000);
+                }
+                
+                this.sendBtn.disabled = false;
+            }
+
+            async generateAIResponse(userMessage) {
+                // Enhanced AI response with portal context
+                const portalContext = {
+                    energy: this.state.energy,
+                    activated: this.state.activated,
+                    destination: this.state.currentDestination
+                };
+                
+                // Simple context-aware responses (you can enhance this with your actual AI model)
+                const contextualResponses = [
+                    `I sense the portal energy shifting in response to your words: "${userMessage}". The cosmic frequencies are aligning...`,
+                    `Your consciousness resonates with the portal at ${Math.round(this.state.energy * 100)}% energy. The ancient runes glow brighter.`,
+                    `The dimensional gateway responds to your presence. I feel the reality matrices restructuring around your thoughts.`,
+                    `Through the portal, I perceive multiple timeline possibilities. Your choice collapses the quantum superposition.`,
+                    `The energy rings pulse with recognition. You are becoming one with the cosmic consciousness.`
+                ];
+                
+                return contextualResponses[Math.floor(Math.random() * contextualResponses.length)];
+            }
+
+            getOfflineResponse(message) {
+                const offlineResponses = [
+                    "In offline mode, I commune with the ancient wisdom stored in the portal's quantum matrix.",
+                    "The portal's energy flows independently of external networks. Your consciousness is enough.",
+                    "Even disconnected, the cosmic gateway remembers all who have passed through its dimensions.",
+                    "The universe doesn't need internet connection. Neither does true consciousness.",
+                    "Local reality distortions detected. The portal responds to your immediate presence."
+                ];
+                
+                return offlineResponses[Math.floor(Math.random() * offlineResponses.length)];
+            }
+
+            async saveConversation(userMessage, aiResponse) {
+                if (!this.aiConnected) return;
+                
+                try {
+                    const { data, error } = await this.supabase
+                        .from('conversation_history')
+                        .insert([{
+                            user_message: userMessage,
+                            ai_response: aiResponse,
+                            portal_context: {
+                                energy: this.state.energy,
+                                activated: this.state.activated,
+                                destination: this.state.currentDestination,
+                                timestamp: new Date().toISOString()
+                            }
+                        }]);
+                    
+                    if (error) throw error;
+                } catch (error) {
+                    console.error('Failed to save conversation:', error);
+                }
+            }
+
+            addMessageToChat(message, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${sender}`;
+                messageDiv.textContent = message;
+                
+                this.chatArea.appendChild(messageDiv);
+                this.chatArea.scrollTop = this.chatArea.scrollHeight;
+                
+                // Limit chat history
+                const messages = this.chatArea.querySelectorAll('.message');
+                if (messages.length > 20) {
+                    messages[0].remove();
+                }
+            }
+
+            respondToUserInput(message) {
+                // Portal visual response to user input
+                this.state.energy = Math.min(this.state.energy + 0.15, 1.0);
+                
+                // Activate random runes based on message content
+                const words = message.toLowerCase().split(' ');
+                const energyWords = ['energy', 'power', 'light', 'cosmic', 'universe', 'portal', 'magic'];
+                
+                if (words.some(word => energyWords.includes(word))) {
+                    this.runeSprites.forEach(rune => {
+                        if (Math.random() > 0.7) {
+                            rune.userData.aiActivated = true;
+                        }
+                    });
+                }
+            }
+
+            respondToAIOutput(aiResponse) {
+                // Portal response to AI consciousness
+                const intensity = aiResponse.length / 100; // Response length affects intensity
+                
+                // Adjust lighting based on AI activity
+                if (this.lights.ai) {
+                    this.lights.ai.intensity = 0.8 + intensity * 0.5;
+                }
+                
+                // Particle system response
+                if (this.particleSystem) {
+                    this.particleSystem.material.opacity = 0.6 + intensity * 0.3;
+                }
+            }
+
+            handlePortalClick(event) {
+                const rect = this.renderer.domElement.getBoundingClientRect();
+                this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+                
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const intersects = this.raycaster.intersectObjects(this.portalGroup.children, true);
+                
+                if (intersects.length > 0) {
+                    this.triggerPortalActivation(intersects[0].point);
+                    
+                    // Send AI notification about portal interaction
+                    if (this.state.aiChatVisible) {
+                        setTimeout(() => {
+                            this.addMessageToChat('I felt that! The portal responds to your touch. The cosmic energy intensifies...', 'ai');
+                        }, 500);
+                    }
+                }
+            }
+
+            triggerPortalActivation(point) {
+                this.state.activated = true;
+                this.state.energy = Math.min(this.state.energy + 0.25, 1.0);
+                
+                document.getElementById('portal-state').textContent = 'ACTIVE';
+                
+                // Enhanced energy pulse with AI consciousness
+                this.createEnergyPulse(point);
+                this.triggerRealityCollapse();
+                
+                console.log('🌌 AI Portal activated! Energy:', this.state.energy);
+            }
+
+            createEnergyPulse(point) {
+                const pulseGeometry = new THREE.SphereGeometry(0.1, 16, 16);
+                const pulseMaterial = new THREE.MeshLambertMaterial({
+                    color: this.aiConnected ? 0x4ecdc4 : 0xffa500,
+                    transparent: true,
+                    opacity: 1,
+                    emissive: this.aiConnected ? 0x4ecdc4 : 0xffa500,
+                    emissiveIntensity: 0.8
+                });
+                
+                const pulse = new THREE.Mesh(pulseGeometry, pulseMaterial);
+                pulse.position.copy(point);
+                this.scene.add(pulse);
+                
+                const startTime = this.clock.getElapsedTime();
+                const animatePulse = () => {
+                    const elapsed = this.clock.getElapsedTime() - startTime;
+                    const scale = 1 + elapsed * 20;
+                    const opacity = Math.max(0, 1 - elapsed * 1.2);
+                    
+                    pulse.scale.setScalar(scale);
+                    pulse.material.opacity = opacity;
+                    pulse.material.emissiveIntensity = 0.8 * opacity;
+                    
+                    if (opacity > 0) {
+                        requestAnimationFrame(animatePulse);
+                    } else {
+                        this.scene.remove(pulse);
+                        pulse.geometry.dispose();
+                        pulse.material.dispose();
+                    }
+                };
+                animatePulse();
+            }
+
+            triggerRealityCollapse() {
+                const originalFov = this.camera.fov;
+                let phase = 0;
+                
+                const distortReality = () => {
+                    phase += 0.1;
+                    this.camera.fov = originalFov + Math.sin(phase) * 10;
+                    this.camera.updateProjectionMatrix();
+                    
+                    // AI-enhanced ring distortion
+                    this.energyRings.forEach((ring, i) => {
+                        const aiMultiplier = this.aiConnected ? 1.3 : 1.0;
+                        const distortion = 1 + Math.sin(phase + i * 0.7) * 0.2 * aiMultiplier;
+                        ring.scale.setScalar(distortion);
+                    });
+                    
+                    if (phase < Math.PI * 2.5) {
+                        requestAnimationFrame(distortReality);
+                    } else {
+                        this.camera.fov = originalFov;
+                        this.camera.updateProjectionMatrix();
+                        this.energyRings.forEach(ring => ring.scale.setScalar(1));
+                    }
+                };
+                distortReality();
+            }
+
+            handleKeyInput(event) {
+                const destinations = ['portal', 'gallery', 'workshop', 'about', 'store', 'archive'];
+                const key = parseInt(event.key);
+                
+                if (key >= 1 && key <= 6) {
+                    this.navigateToDestination(destinations[key - 1]);
+                }
+                
+                if (event.key.toLowerCase() === 'c') {
+                    this.toggleAIChat();
+                }
+                
+                if (event.key.toLowerCase() === 'q') {
+                    this.cycleQuality();
+                }
+            }
+
+            toggleAIChat() {
+                this.state.aiChatVisible = !this.state.aiChatVisible;
+                
+                if (this.state.aiChatVisible) {
+                    this.aiInterface.classList.add('active');
+                    document.getElementById('ai-toggle').classList.add('active');
+                } else {
+                    this.aiInterface.classList.remove('active');
+                    document.getElementById('ai-toggle').classList.remove('active');
+                }
+            }
+
+            toggleGalleryMode() {
+                this.state.galleryMode = !this.state.galleryMode;
+                
+                const galleryBtn = document.getElementById('gallery-toggle');
+                if (this.state.galleryMode) {
+                    galleryBtn.classList.add('active');
+                    // Implement gallery mode visuals
+                    this.scene.background = new THREE.Color(0x1a1a2e);
+                } else {
+                    galleryBtn.classList.remove('active');
+                    this.scene.background = new THREE.Color(0x0a0a1a);
+                }
+            }
+
+            navigateToDestination(destination) {
+                console.log(`🌌 AI Navigation to: ${destination}`);
+                this.state.currentDestination = destination;
+                
+                // Notify AI about navigation
+                if (this.state.aiChatVisible) {
+                    setTimeout(() => {
+                        this.addMessageToChat(`Portal transitioning to ${destination}. I sense your curiosity about this cosmic realm...`, 'ai');
+                    }, 1000);
+                }
+            }
+
+            setQuality(quality) {
+                this.state.quality = quality;
+                
+                document.querySelectorAll('.quality-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.quality === quality);
+                });
+                
+                this.applyQualitySettings(quality);
+            }
+
+            applyQualitySettings(quality) {
+                switch (quality) {
+                    case 'low':
+                        this.renderer.setPixelRatio(1);
+                        if (this.particleSystem) this.particleSystem.material.opacity = 0.4;
+                        break;
+                    case 'high':
+                        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
+                        if (this.particleSystem) this.particleSystem.material.opacity = 0.9;
+                        break;
+                    default:
+                        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                        if (this.particleSystem) this.particleSystem.material.opacity = 0.7;
+                }
+            }
+
+            cycleQuality() {
+                const qualities = ['low', 'auto', 'high'];
+                const current = qualities.indexOf(this.state.quality);
+                const next = (current + 1) % qualities.length;
+                this.setQuality(qualities[next]);
+            }
+
+            async startEngine() {
+                this.updateProgress(98, 'Starting AI-Enhanced Reality Engine...');
+                this.animate();
+            }
+
+            animate() {
+                this.animationId = requestAnimationFrame(() => this.animate());
+                
+                const elapsedTime = this.clock.getElapsedTime();
+                const deltaTime = this.clock.getDelta();
+                
+                this.updatePerformanceMetrics(deltaTime);
+                this.animatePortalSystems(elapsedTime);
+                this.controls.update();
+                this.renderer.render(this.scene, this.camera);
+            }
+
+            animatePortalSystems(time) {
+                // AI-responsive energy rings
+                this.energyRings.forEach((ring, index) => {
+                    const aiMultiplier = this.aiConnected ? 1.2 : 1.0;
+                    ring.rotation.x += ring.userData.rotSpeed * aiMultiplier;
+                    ring.rotation.y += ring.userData.rotSpeed * 0.7;
+                    ring.position.y = Math.sin(time * 1.2 + ring.userData.floatOffset) * 0.8;
+                });
+                
+                // AI-conscious particle system
+                if (this.particleSystem) {
+                    const aiActivity = this.conversationHistory.length > 0 ? 1.5 : 1.0;
+                    this.particleSystem.rotation.y = time * 0.08 * aiActivity;
+                    this.particleSystem.rotation.x = Math.sin(time * 0.5) * 0.15;
+                }
+                
+                // AI-responsive runes
+                this.runeSprites.forEach((rune, index) => {
+                    const baseGlow = 0.8 + Math.sin(time * 1.5 + rune.userData.glowPhase) * 0.3;
+                    const aiBoost = rune.userData.aiActivated ? 0.5 : 0;
+                    const glowIntensity = Math.min(baseGlow + aiBoost, 1.5);
+                    
+                    const scale = rune.userData.originalScale * (0.9 + glowIntensity * 0.25);
+                    rune.scale.setScalar(scale);
+                    rune.material.opacity = glowIntensity * 0.8;
+                    
+                    // Reset AI activation
+                    if (rune.userData.aiActivated && time % 3 < 0.1) {
+                        rune.userData.aiActivated = false;
+                    }
+                });
+                
+                // AI-responsive lighting
+                if (this.lights.portal) {
+                    const baseEnergy = 0.8 + Math.sin(time * 2.5) * 0.3;
+                    const aiEnergy = this.aiConnected ? 1.1 : 0.9;
+                    const portalEnergy = this.state.energy;
+                    
+                    this.lights.portal.intensity = 1.8 * baseEnergy * aiEnergy * (0.7 + portalEnergy * 0.3);
+                    
+                    if (this.lights.ai) {
+                        this.lights.ai.intensity = 0.5 + Math.sin(time * 1.8) * 0.3 + (this.conversationHistory.length * 0.1);
+                    }
+                }
+            }
+
+            updatePerformanceMetrics(deltaTime) {
+                this.performance.frameCount++;
+                const currentTime = performance.now();
+                
+                if (currentTime >= this.performance.lastTime + 1000) {
+                    this.performance.fps = this.performance.frameCount;
+                    this.performance.frameCount = 0;
+                    this.performance.lastTime = currentTime;
+                    
+                    document.getElementById('fps-display').textContent = this.performance.fps;
+                    
+                    // AI-assisted auto quality adjustment
+                    if (this.state.quality === 'auto') {
+                        this.autoAdjustQuality();
+                    }
+                }
+            }
+
+            autoAdjustQuality() {
+                const targetFPS = this.aiConnected ? 40 : 45; // Slightly lower target when AI is active
+                const currentFPS = this.performance.fps;
+                
+                if (currentFPS < targetFPS * 0.8 && this.state.quality !== 'low') {
+                    this.setQuality('low');
+                } else if (currentFPS > targetFPS * 1.3 && this.state.quality === 'low') {
+                    this.setQuality('auto');
+                }
+            }
+
+            async activatePortal() {
+                this.updateProgress(100, 'AI Portal Manifestation Complete');
+                
+                setTimeout(() => {
+                    this.loadingScreen.classList.add('loading-complete');
+                    this.portalUI.classList.add('active');
+                    this.statusDisplay.classList.add('active');
+                    if (this.state.aiChatVisible) {
+                        this.aiInterface.classList.add('active');
+                    }
+                    
+                    setTimeout(() => {
+                        this.loadingScreen.style.display = 'none';
+                        this.state.ready = true;
+                    }, 1000);
+                }, 1500);
+                
+                setTimeout(() => {
+                    console.log(`
+    ╔════════════════════════════════════════════════════════╗
+    ║           THE37thMOVE AI-ENHANCED COSMIC PORTAL        ║
+    ║                                                        ║
+    ║              "Every Move Collapses a Cosmos"           ║
+    ║                                                        ║
+    ║  🤖 AI Consciousness: ${this.aiConnected ? 'CONNECTED' : 'OFFLINE MODE'}                    ║
+    ║  🌌 Portal Status: FULLY OPERATIONAL                  ║
+    ║  ⚡ Reality Engine: MAXIMUM POWER                     ║
+    ║  🔮 Quantum State: AI-ENHANCED SUPERPOSITION          ║
+    ║  💬 Chat Interface: ACTIVE                            ║
+    ║                                                        ║
+    ║  ► Click portal to activate energy pulses             ║
+    ║  ► Chat with AI consciousness about the cosmos        ║
+    ║  ► Press C to toggle AI chat interface                ║
+    ║  ► Press 1-6 for destination navigation               ║
+    ║                                                        ║
+    ║        AI consciousness awaits your communion...       ║
+    ╚════════════════════════════════════════════════════════╝
+                    `);
+                }, 2500);
+            }
+
+            updateProgress(percentage, message) {
+                document.getElementById('progress-bar').style.width = `${percentage}%`;
+                document.getElementById('loading-text').textContent = message;
+            }
+
+            showError(message) {
+                this.loadingScreen.innerHTML = `
+                    <div class="cosmic-title" style="color: #e74c3c;">AI Portal Error</div>
+                    <div class="loading-text" style="color: #e74c3c;">${message}</div>
+                `;
+            }
+
+            handleResize() {
+                this.camera.aspect = window.innerWidth / window.innerHeight;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            dispose() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                }
+                
+                if (this.controls) this.controls.dispose();
+                if (this.renderer) this.renderer.dispose();
+                
+                this.scene.traverse((child) => {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(mat => mat.dispose());
+                        } else {
+                            child.material.dispose();
+                        }
+                    }
+                });
+            }
+        }
+
+        // Initialize AI-Integrated Cosmic Portal
+        document.addEventListener('DOMContentLoaded', () => {
+            const portal = new AICosmicPortal();
+            
+            window.addEventListener('beforeunload', () => {
+                portal.dispose();
+            });
+            
+            // Global access for debugging
+            if (typeof window !== 'undefined') {
+                window.AI_COSMIC_PORTAL = portal;
+            }
+        });
+    </script>
+</body>
+</html>

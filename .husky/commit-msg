@@ -1,0 +1,5 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Navigate to frontend directory and run commitlint
+cd awesome-website/frontend && npx --no-install commitlint --edit "$1"
