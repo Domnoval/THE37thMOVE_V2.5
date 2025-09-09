@@ -6,6 +6,7 @@
  */
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.38.0';
+import { GeminiService } from './_services/geminiService.ts';
 
 // Vercel Edge Runtime configuration
 export const config = {
@@ -179,35 +180,15 @@ export default async function handler(request: Request): Promise<Response> {
     const personalityData = personality.personality_data;
     const systemPrompt = buildSystemPrompt(personalityData, conversationContext);
     
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${geminiApiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{ text: `${systemPrompt}\n\nUser: ${sanitizedMessage}\n\nAI:` }]
-          }],
-          generationConfig: {
-            temperature: 0.7,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 1024,
-          }
-        })
-      }
-    );
-    
-    if (!geminiResponse.ok) {
-      throw new Error(`Gemini API error: ${geminiResponse.status}`);
+    const geminiService = new GeminiService(geminiApiKey);
+    const geminiResult = await geminiService.generateContent({
+        prompt: `${systemPrompt}\n\nUser: ${sanitizedMessage}\n\nAI:`,
+    });
+
+    if (!geminiResult.success || !geminiResult.text) {
+        throw new Error(geminiResult.error || 'No response from Gemini API');
     }
-    
-    const geminiData = await geminiResponse.json();
-    const aiResponse = geminiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    
-    if (!aiResponse) {
-      throw new Error('No response from Gemini API');
-    }
+    const aiResponse = geminiResult.text;
     
     // Save conversation memory
     await supabase
